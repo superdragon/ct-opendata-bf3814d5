@@ -1,0 +1,126 @@
+[package]
+name = "opendata-timeseries"
+version = "0.3.1"
+edition.workspace = true
+description = "Prometheus-compatible time series database built on SlateDB"
+license = "MIT"
+repository = "https://github.com/opendata-oss/opendata"
+readme = "README.md"
+keywords = ["database", "timeseries", "prometheus", "metrics"]
+categories = ["database"]
+
+[lib]
+name = "timeseries"
+path = "src/lib.rs"
+
+[[bin]]
+name = "opendata-timeseries"
+path = "src/main.rs"
+required-features = ["http-server"]
+
+[features]
+default = []
+http-server = [
+    "dep:axum",
+    "dep:axum-extra",
+    "dep:tower",
+    "dep:tower-http",
+    "dep:clap",
+    "dep:metrics-exporter-prometheus",
+    "dep:tikv-jemallocator",
+]
+testing = []
+remote-write = ["http-server", "dep:prost", "dep:snap"]
+otel = ["dep:opentelemetry-proto", "dep:prost", "dep:buffer"]
+bench-internals = []
+
+[dependencies]
+async-trait.workspace = true
+axum = { workspace = true, optional = true }
+axum-extra = { workspace = true, optional = true }
+bytes.workspace = true
+chrono.workspace = true
+clap = { workspace = true, optional = true }
+config.workspace = true
+dashmap.workspace = true
+futures.workspace = true
+moka.workspace = true
+common.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_with.workspace = true
+serde_yaml.workspace = true
+slatedb.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tower = { workspace = true, optional = true }
+tower-http = { workspace = true, optional = true }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+
+blake3 = "1.8.2"
+metrics.workspace = true
+metrics-exporter-prometheus = { workspace = true, optional = true }
+mime_guess = "2"
+promql-parser = "0.8"
+regex = "1.0"
+ryu = "1"
+regex-syntax = "0.8"
+roaring = "0.7"
+rust-embed = { version = "8", features = ["mime-guess"] }
+tsz = "0.1"
+
+# Optional dependencies for remote-write and otel features
+buffer = { workspace = true, optional = true }
+opentelemetry-proto = { workspace = true, optional = true }
+prost = { workspace = true, optional = true }
+snap = { workspace = true, optional = true }
+
+[target.'cfg(not(target_env = "msvc"))'.dependencies]
+tikv-jemallocator = { workspace = true, optional = true }
+
+[dev-dependencies]
+common = { workspace = true, features = ["test-utils"] }
+criterion.workspace = true
+fail.workspace = true
+proptest.workspace = true
+rstest.workspace = true
+dashu-float.workspace = true
+tempfile.workspace = true
+opendata-macros.workspace = true
+
+
+[[test]]
+name = "http_server"
+required-features = ["testing", "http-server"]
+
+[[test]]
+name = "otel_ingest"
+required-features = ["testing", "otel", "http-server"]
+
+[[bench]]
+name = "v2_engine_micorbench"
+harness = false
+required-features = ["bench-internals"]
+
+[[bench]]
+name = "response_serialization"
+harness = false
+required-features = ["testing"]
+
+[[bench]]
+name = "otel_conversion"
+harness = false
+required-features = ["otel"]
+
+[[example]]
+name = "query_bench"
+required-features = ["http-server"]
+
+[[example]]
+name = "ingest_produce"
+required-features = ["otel"]
+doc = false

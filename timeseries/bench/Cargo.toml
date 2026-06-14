@@ -1,0 +1,16 @@
+[package]
+name = "timeseries-bench"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+bencher.workspace = true
+timeseries = { path = "..", package = "opendata-timeseries"}
+anyhow.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+tempfile.workspace = true
+
+[target.'cfg(not(target_env = "msvc"))'.dependencies]
+tikv-jemallocator.workspace = true
